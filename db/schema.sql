@@ -47,7 +47,8 @@ create or replace function arena.prune() returns void language sql security defi
 $$;
 
 -- Keep these tables out of the Data API: no grants to anon or authenticated.
-revoke all on schema arena from anon, authenticated;
+revoke all on schema arena from anon, authenticated, service_role;
+revoke all on all tables in schema arena from anon, authenticated, service_role;
 alter table arena.attempts enable row level security;
 alter table arena.rate_limits enable row level security;
 
