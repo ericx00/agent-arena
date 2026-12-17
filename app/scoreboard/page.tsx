@@ -37,12 +37,12 @@ export default async function Scoreboard() {
 
       {!data ? (
         <div className="notice error" role="alert">
-          <h3>The scoreboard could not be loaded</h3>
+          <h2>The scoreboard could not be loaded</h2>
           <p>The results database did not answer. Please try again in a few minutes.</p>
         </div>
       ) : data.totalTurns === 0 ? (
         <div className="empty">
-          <h3>No turns played yet</h3>
+          <h2>No turns played yet</h2>
           <p>
             {chatOff
               ? 'Results appear here once the chat is switched on and people start playing.'
