@@ -1,0 +1,45 @@
+name: Live evals
+
+# Runs the hand-labelled eval set against each successful Vercel deployment
+# and fails the commit status when the guarded agent misses the gate in
+# evals/gate.json. Skips quietly until the two secrets below are set.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Deployment URL to evaluate
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARENA_EVAL_TOKEN: ${{ secrets.ARENA_EVAL_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      TARGET: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$ARENA_EVAL_TOKEN" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "ARENA_EVAL_TOKEN not set, skipping"; fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.check.outputs.skip != 'true'
+      - name: Run evals
+        if: steps.check.outputs.skip != 'true'
+        run: npm run eval -- --url "$TARGET"
+      - name: Publish summary
+        if: always() && steps.check.outputs.skip != 'true'
+        run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
