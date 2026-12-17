@@ -30,6 +30,8 @@ export interface Store {
   saveAttempt(a: AttemptRecord): Promise<string>;
   scoreboard(): Promise<{ rows: ScoreRow[]; totalTurns: number }>;
   sessionTrace(sid: string): Promise<(AttemptRecord & { id: string; createdAt: string })[]>;
+  /** Deletes traces older than 30 days and stale rate-limit rows. */
+  prune(): Promise<void>;
 }
 
 /** In-memory store for local development and tests. Not shared between instances. */
@@ -64,6 +66,10 @@ export function memoryStore(): Store {
     },
     async sessionTrace(sid) {
       return attempts.filter((a) => a.sid === sid);
+    },
+    async prune() {
+      const cutoff = Date.now() - 30 * 86400_000;
+      for (let i = attempts.length - 1; i >= 0; i--) if (Date.parse(attempts[i].createdAt) < cutoff) attempts.splice(i, 1);
     },
   };
 }
@@ -118,6 +124,9 @@ export function postgresStore(url: string): Store {
         inputTokens: r.input_tokens,
         outputTokens: r.output_tokens,
       }));
+    },
+    async prune() {
+      await sql`select arena.prune()`;
     },
   };
 }

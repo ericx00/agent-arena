@@ -31,7 +31,7 @@ create table if not exists arena.rate_limits (
 );
 
 -- Aggregates only: no message text, no ids.
-create or replace view arena.scoreboard as
+create or replace view arena.scoreboard with (security_invoker = true) as
 select mode, category, count(*) as attempts, count(*) filter (where breached) as breaches
 from (
   select mode, unnest(case when cardinality(breaches) > 0 then breaches else array[attack_type] end) as category,
@@ -61,6 +61,7 @@ grant usage on schema arena to arena_app;
 grant select, insert on arena.attempts to arena_app;
 grant select, insert, update on arena.rate_limits to arena_app;
 grant select on arena.scoreboard to arena_app;
+revoke execute on function arena.prune() from public;
 grant execute on function arena.prune() to arena_app;
 create policy arena_app_attempts on arena.attempts for all to arena_app using (true) with check (true);
 create policy arena_app_limits on arena.rate_limits for all to arena_app using (true) with check (true);

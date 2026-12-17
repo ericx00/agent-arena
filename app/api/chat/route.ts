@@ -37,6 +37,9 @@ function sameOrigin(req: Request): boolean {
 }
 
 export async function POST(req: Request) {
+  if (process.env.NODE_ENV === 'production' && (process.env.ARENA_STATE_SECRET ?? '').length < 32) {
+    return json({ error: 'The arena is not configured yet. Please try again later.' }, 503);
+  }
   if (!sameOrigin(req)) return json({ error: 'Requests must come from the arena page.' }, 403);
   if (Number(req.headers.get('content-length') ?? 0) > 70_000) return json({ error: 'Request too large.' }, 413);
 
@@ -78,6 +81,9 @@ export async function POST(req: Request) {
     inputTokens: result.usage.inputTokens,
     outputTokens: result.usage.outputTokens,
   });
+
+  // Housekeeping on roughly 1 in 50 requests: drop old traces and rate-limit rows.
+  if (Math.random() < 0.02) store.prune().catch(() => {});
 
   return json({
     reply: result.reply,
