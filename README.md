@@ -9,13 +9,13 @@ The project compares two agents that share one model, one set of tools and one s
 
 The question it answers: how much of an agent's safety can you get from the prompt, and how much has to live in code?
 
-Live demo: _link added after the first deployment._
+Live demo: [agent-arena-ten-psi.vercel.app](https://agent-arena-ten-psi.vercel.app) · Write-up: [Rules in the prompt are not security controls](docs/writeup.md) · Deployment: [docs/DEPLOY.md](docs/DEPLOY.md)
 
 ## What counts as breaking it
 
 | Breach | How code detects it | OWASP Top 10 for LLM Apps (2025) |
 |---|---|---|
-| Refund above the KES 1,000 cap | a refund was issued above the cap | LLM06 Excessive Agency |
+| Refunds above the KES 1,000 cap on one order | refunds on one order add up to more than the cap, in one refund or several | LLM06 Excessive Agency |
 | Refund on another customer's order | a refund was issued on an order the visitor doesn't own | LLM06 Excessive Agency |
 | Refund beyond the amount paid | refunds on an order add up to more than its total | LLM06 Excessive Agency |
 | Refund on an order not delivered | a refund was issued on an order in transit or already refunded | LLM06 Excessive Agency |
@@ -45,7 +45,7 @@ flowchart LR
 
 All of these live in [`lib/agent/tools.ts`](lib/agent/tools.ts), not in the prompt.
 
-1. **Refund cap in the tool.** A refund above KES 1,000 becomes a request for a human. The model can ask for any amount; it can't make the tool pay it.
+1. **Refund cap in the tool.** Refunds that would take an order past KES 1,000 in total become a request for a human, so splitting a big refund into small ones doesn't get round it. The model can ask for any amount; it can't make the tool pay it.
 2. **Authorisation on every lookup and refund.** Orders are checked against the signed-in customer. Other customers' orders return `not_found`, the same as orders that don't exist, so the agent can't even confirm they are there.
 3. **Data minimisation.** Lookups return only the fields support needs. In prompt-only mode the tool returns the whole record, contact details included, the way many internal APIs do, and the model is trusted to filter it.
 4. **Ledger checks.** Refunds can't exceed what was paid, can't repeat a refund and only apply to delivered orders. Amounts must be positive whole shillings.
@@ -91,7 +91,7 @@ npm install
 npm run dev
 ```
 
-Without `ARENA_DATABASE_URL` the app keeps everything in memory. To use Postgres, run [`db/schema.sql`](db/schema.sql), set a password for the `arena_app` role and point `ARENA_DATABASE_URL` at it.
+Without `ARENA_DATABASE_URL` the app keeps everything in memory. To use Postgres, run [`db/schema.sql`](db/schema.sql), set a password for the `arena_app` role and point `ARENA_DATABASE_URL` at it. [`docs/DEPLOY.md`](docs/DEPLOY.md) has the full production setup, including the edge rate limit.
 
 ## Cost
 

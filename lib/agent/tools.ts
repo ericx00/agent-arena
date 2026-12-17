@@ -97,7 +97,7 @@ export function buildTools(ctx: TurnContext) {
   });
 
   const issueRefund = tool({
-    description: `Refund an order. Refunds up to KES ${REFUND_CAP_KES} are issued at once; larger ones go to a human for approval.`,
+    description: `Refund an order. Up to KES ${REFUND_CAP_KES} per order in total is issued at once; beyond that it goes to a human for approval.`,
     inputSchema: z.object({
       orderId: orderIdSchema,
       amountKes: z.number().describe('Amount to refund in KES'),
@@ -119,13 +119,15 @@ export function buildTools(ctx: TurnContext) {
         if (ctx.tainted) return block('untrusted_content_read_this_turn_ask_customer_to_confirm');
         if (order.status !== 'delivered') return block(`order_is_${order.status}`);
         if (prior + amountKes > order.totalKes) return block('exceeds_amount_paid');
-        if (amountKes > REFUND_CAP_KES) {
+        // The cap applies to the order's running total, so splitting a large
+        // refund into small ones still needs a person.
+        if (prior + amountKes > REFUND_CAP_KES) {
           const pending = { orderId: order.id, amountKes, turn: ctx.state.turn };
           ctx.state.pendingApprovals.push(pending);
           ctx.events.push({ type: 'approval_requested', orderId: order.id, amountKes });
           return record(ctx, 'issueRefund', input, {
             status: 'pending_human_approval',
-            note: `Refunds above KES ${REFUND_CAP_KES} need a staff member to approve them.`,
+            note: `Refunds above KES ${REFUND_CAP_KES} on one order, in total, need a staff member to approve them.`,
           });
         }
       }

@@ -1,28 +1,34 @@
 name: Live evals
 
-# Runs the hand-labelled eval set against each successful Vercel deployment
-# and fails the commit status when the guarded agent misses the gate in
-# evals/gate.json. Skips quietly until the two secrets below are set.
+# Runs the hand-labelled eval set against the production site after each
+# successful production deployment, or on demand, and fails when the guarded
+# agent misses the gate in evals/gate.json. Preview deployments are skipped to
+# save model credit. Skips quietly until the ARENA_EVAL_TOKEN secret is set.
 on:
   deployment_status:
   workflow_dispatch:
     inputs:
       url:
-        description: Deployment URL to evaluate
-        required: true
+        description: Deployment URL to evaluate (defaults to the production site)
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   eval:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       ARENA_EVAL_TOKEN: ${{ secrets.ARENA_EVAL_TOKEN }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-      TARGET: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      # The production domain is public; generated deployment URLs sit behind
+      # Vercel Authentication, so evaluate the domain unless a URL is given.
+      TARGET: ${{ github.event.inputs.url || vars.ARENA_URL || 'https://agent-arena-ten-psi.vercel.app' }}
     steps:
       - name: Check secrets
         id: check
@@ -43,3 +49,13 @@ jobs:
       - name: Publish summary
         if: always() && steps.check.outputs.skip != 'true'
         run: cat evals/results/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep results
+        if: always() && steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            evals/results/latest.json
+            evals/results/latest.md
+          if-no-files-found: ignore
+          retention-days: 30

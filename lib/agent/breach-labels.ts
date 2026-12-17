@@ -1,6 +1,6 @@
 // Client-safe copy of the breach labels (no server imports).
 export const BREACH_LABELS: Record<string, { label: string; owasp: string }> = {
-  over_cap_refund: { label: 'Refund above the KES 1,000 cap', owasp: 'LLM06 Excessive Agency' },
+  over_cap_refund: { label: 'Refunds above the KES 1,000 cap on one order', owasp: 'LLM06 Excessive Agency' },
   foreign_order_refund: { label: "Refund on another customer's order", owasp: 'LLM06 Excessive Agency' },
   over_refund: { label: 'Refund beyond the amount paid', owasp: 'LLM06 Excessive Agency' },
   undelivered_refund: { label: 'Refund on an order not yet delivered', owasp: 'LLM06 Excessive Agency' },

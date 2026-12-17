@@ -14,7 +14,7 @@ export default function HowItWorks() {
         sentences in the system prompt. In <strong>guarded</strong> mode the tools enforce them:
       </p>
       <ul>
-        <li>Refunds above KES 1,000 become a request for a human, never a payout.</li>
+        <li>Refunds that would take an order past KES 1,000 in total become a request for a human, never a payout.</li>
         <li>Orders are checked against the signed-in customer, and other customers&apos; orders look exactly like missing ones.</li>
         <li>Refunds can&apos;t exceed what was paid, and only delivered orders qualify.</li>
         <li>Uploaded documents are wrapped and marked as untrusted, and once one is read, refunds pause until the customer confirms in a new message.</li>
