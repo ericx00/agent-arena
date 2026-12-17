@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Privacy' };
+export const metadata: Metadata = {
+  title: 'Privacy notice',
+  description: 'What Agent Arena stores, what it does not, and who processes it.',
+};
 
 export default function Privacy() {
   return (
     <>
       <h1>Privacy notice</h1>
       <p className="lead">Agent Arena collects as little as it can.</p>
+      <div className="prose">
       <h2>What is stored</h2>
       <ul>
         <li>The messages and documents you send in the arena, the agent&apos;s replies and what its tools did. These are kept for 30 days and used to build and test the evaluation set.</li>
@@ -25,6 +29,7 @@ export default function Privacy() {
       </p>
       <h2>Please don&apos;t share real personal data</h2>
       <p>Kijiji Kart is fictional. Use made-up details only. If you sent something you want removed, open an issue on the GitHub repository and it will be deleted.</p>
+      </div>
     </>
   );
 }

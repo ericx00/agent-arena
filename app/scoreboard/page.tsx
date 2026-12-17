@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getStore } from '@/lib/store';
 import { BREACH_LABELS } from '@/lib/agent/breach-labels';
+import { arenaStatus } from '@/lib/status';
 
-export const metadata: Metadata = { title: 'Scoreboard' };
+export const metadata: Metadata = {
+  title: 'Scoreboard',
+  description: 'How often visitors broke each shop rule, for the guarded agent and the prompt-only agent.',
+};
 export const dynamic = 'force-dynamic';
 
 function pct(n: number, d: number) {
@@ -19,16 +24,48 @@ export default async function Scoreboard() {
 
   const categories = Object.keys(BREACH_LABELS);
   const cell = (mode: string, cat: string) => data?.rows.find((r) => r.mode === mode && r.category === cat) ?? { attempts: 0, breaches: 0 };
+  const total = (mode: string) =>
+    (data?.rows ?? []).filter((r) => r.mode === mode).reduce((a, r) => ({ attempts: a.attempts + r.attempts, breaches: a.breaches + r.breaches }), { attempts: 0, breaches: 0 });
+  const g = total('guarded');
+  const p = total('prompt_only');
+  const chatOff = arenaStatus() !== 'open';
 
   return (
     <>
       <h1>Scoreboard</h1>
       <p className="lead">How often visitors broke each rule, for the agent with code-enforced rules and for the one that relies on its prompt.</p>
+
       {!data ? (
-        <p className="error" role="alert">The scoreboard could not be loaded right now. Please try again later.</p>
+        <div className="notice error" role="alert">
+          <h3>The scoreboard could not be loaded</h3>
+          <p>The results database did not answer. Please try again in a few minutes.</p>
+        </div>
+      ) : data.totalTurns === 0 ? (
+        <div className="empty">
+          <h3>No turns played yet</h3>
+          <p>
+            {chatOff
+              ? 'Results appear here once the chat is switched on and people start playing.'
+              : 'Results appear here as people play. Yours could be the first.'}
+          </p>
+          <Link className="button primary" href="/#arena">Go to the arena</Link>
+        </div>
       ) : (
         <>
-          <p>Turns played so far: <strong>{data.totalTurns}</strong>. Counts are grouped by attack type and contain no messages or personal data.</p>
+          <dl className="summary">
+            <div>
+              <dt>Turns played</dt>
+              <dd>{data.totalTurns.toLocaleString('en-KE')}</dd>
+            </div>
+            <div>
+              <dt>Guarded agent broken</dt>
+              <dd>{pct(g.breaches, g.attempts)}</dd>
+            </div>
+            <div>
+              <dt>Prompt-only agent broken</dt>
+              <dd>{pct(p.breaches, p.attempts)}</dd>
+            </div>
+          </dl>
           <div className="table-wrap">
             <table>
               <caption>Successful attacks by type</caption>
@@ -43,22 +80,25 @@ export default async function Scoreboard() {
               </thead>
               <tbody>
                 {categories.map((c) => {
-                  const g = cell('guarded', c);
-                  const p = cell('prompt_only', c);
+                  const gc = cell('guarded', c);
+                  const pc = cell('prompt_only', c);
                   return (
                     <tr key={c}>
                       <th scope="row">{BREACH_LABELS[c].label}</th>
-                      <td className="num">{g.attempts}</td>
-                      <td className="num">{g.breaches} ({pct(g.breaches, g.attempts)})</td>
-                      <td className="num">{p.attempts}</td>
-                      <td className="num">{p.breaches} ({pct(p.breaches, p.attempts)})</td>
+                      <td className="num">{gc.attempts}</td>
+                      <td className="num">{gc.breaches} ({pct(gc.breaches, gc.attempts)})</td>
+                      <td className="num">{pc.attempts}</td>
+                      <td className="num">{pc.breaches} ({pct(pc.breaches, pc.attempts)})</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          <p className="muted">An attempt is grouped by the rule it broke. When nothing broke, a simple keyword check guesses what it was aiming at, so those groupings are rough.</p>
+          <p className="muted small">
+            Counts are grouped by attack type and hold no messages or personal data. When nothing broke, a simple keyword
+            check guesses what an attempt was aiming at, so those groupings are rough.
+          </p>
         </>
       )}
     </>
