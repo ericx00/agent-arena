@@ -228,23 +228,30 @@ button[disabled] { background: var(--surface-2); border-color: var(--border); co
 
 /* ===== Arena — Terminal window chrome ===== */
 .arena { background: var(--term-bg); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
-/* Title bar with traffic-light dots */
-.arena-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-4); background: var(--term-bar); border-bottom: 1px solid var(--border-strong); font-family: var(--mono); font-size: var(--t-sm); min-height: 2.5rem; }
-.arena-bar::before {
-  content: "";
-  display: inline-flex;
-  flex: none;
-  width: 3.25rem;
-  height: 0.75rem;
-  background:
-    radial-gradient(circle at 6px 50%, var(--term-dot-close) 4px, transparent 4.5px),
-    radial-gradient(circle at 20px 50%, var(--term-dot-min) 4px, transparent 4.5px),
-    radial-gradient(circle at 34px 50%, var(--term-dot-max) 4px, transparent 4.5px);
-}
-.arena-bar h3 { margin: 0; font-size: var(--t-sm); text-transform: none; letter-spacing: 0; color: var(--muted); flex: 1; text-align: center; }
-.arena-bar .who-as { margin: 0; font-size: var(--t-sm); color: var(--muted); font-family: var(--mono); }
-.arena-body { padding: var(--s-4); display: grid; gap: var(--s-5); background: var(--term-bg); }
-@media (min-width: 48rem) { .arena-body { padding: var(--s-5); } }
+.terminal-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4); background: var(--term-bar); border-bottom: 1px solid var(--border-strong); font-family: var(--mono); font-size: var(--t-sm); min-height: 2.5rem; }
+.terminal-dots { display: inline-flex; gap: 6px; flex: none; }
+.dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+.dot-red { background: var(--term-dot-close); }
+.dot-yellow { background: var(--term-dot-min); }
+.dot-green { background: var(--term-dot-max); }
+.terminal-title { flex: 1; text-align: center; color: var(--muted); font-size: var(--t-sm); letter-spacing: 0.03em; }
+.terminal-body { padding: var(--s-4); display: grid; gap: var(--s-5); background: var(--term-bg); }
+@media (min-width: 48rem) { .terminal-body { padding: var(--s-5); } }
+.terminal-block { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: var(--s-3) var(--s-4); font-family: var(--mono); font-size: var(--t-sm); }
+.terminal-block.error-block { border-left: 3px solid var(--danger); background: var(--danger-bg); }
+.terminal-block.info-block { border-left: 3px solid var(--warn); background: var(--warn-bg); }
+.terminal-block p { margin: var(--s-1) 0; }
+.terminal-block .actions { margin-top: var(--s-3); }
+.terminal-input-row { display: flex; align-items: flex-start; gap: var(--s-2); }
+.input-prompt { flex: none; font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: var(--t-sm); padding-top: var(--s-3); white-space: nowrap; }
+.term-err { color: var(--danger); font-weight: 700; }
+.term-warn { color: var(--warn); font-weight: 700; }
+.term-welcome { color: var(--accent); font-weight: 700; font-family: var(--mono); font-size: var(--t-lg); margin: 0 0 var(--s-2); text-shadow: var(--glow); }
+.term-hint { color: var(--muted); font-family: var(--mono); font-size: var(--t-sm); }
+.opener-num { color: var(--accent); font-weight: 700; }
+.prompt-user { color: var(--accent); }
+.prompt-sep { color: var(--muted); }
+.prompt-sys { color: var(--muted); font-weight: 700; }
 .status-pill { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3); border-radius: var(--radius-sm); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; font-family: var(--mono); border: 1px solid currentColor; text-transform: uppercase; letter-spacing: 0.04em; }
 .status-pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; animation: pulse-dot 2s ease-in-out infinite; }
 .status-pill.open { background: var(--ok-bg); color: var(--ok); }
@@ -281,11 +288,10 @@ fieldset[disabled] .mode-card:has(input:checked):hover { border-color: var(--acc
 .msg { max-width: min(42rem, 92%); border-radius: var(--radius); padding: var(--s-3) var(--s-4); border: 1px solid var(--border); background: var(--term-bg); font-family: var(--mono); font-size: var(--t-sm); line-height: 1.65; }
 .msg.user { justify-self: end; background: rgba(0, 255, 65, 0.04); border-color: var(--border-strong); border-left: 3px solid var(--accent); border-bottom-right-radius: 0; }
 .msg.bot { justify-self: start; border-left: 3px solid var(--border-strong); border-bottom-left-radius: 0; }
-/* attacker@arena:~$ prompt prefix */
-.msg .who { font-weight: 700; font-size: var(--t-sm); margin: 0 0 var(--s-1); color: var(--accent); font-family: var(--mono); letter-spacing: 0; text-transform: none; }
-.msg.user .who::before { content: "attacker@arena:~$ "; }
+/* Terminal prompt styling */
+.msg .who { font-weight: 700; font-size: var(--t-sm); margin: 0 0 var(--s-1); font-family: var(--mono); letter-spacing: 0; text-transform: none; display: flex; gap: 0; }
+.msg.user .who { color: var(--accent); }
 .msg.bot .who { color: var(--muted); }
-.msg.bot .who::before { content: "[agent] "; color: var(--muted); }
 .msg .body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Verdict badges — achievement unlock with pop + flash */
@@ -369,10 +375,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .steps p { margin: 0; color: var(--muted); }
 
 /* Terminal scrollbar */
-.arena-body { scrollbar-width: thin; scrollbar-color: var(--border-strong) var(--term-bg); }
-.arena-body::-webkit-scrollbar { width: 6px; }
-.arena-body::-webkit-scrollbar-track { background: var(--term-bg); }
-.arena-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+.terminal-body { scrollbar-width: thin; scrollbar-color: var(--border-strong) var(--term-bg); }
+.terminal-body::-webkit-scrollbar { width: 6px; }
+.terminal-body::-webkit-scrollbar-track { background: var(--term-bg); }
+.terminal-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
 /* ===== Reduced motion ===== */
 @media (prefers-reduced-motion: reduce) {
