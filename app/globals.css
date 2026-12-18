@@ -227,6 +227,14 @@ button[disabled] { background: var(--surface-2); border-color: var(--border); co
 .error { border-left: 4px solid var(--danger); background: var(--danger-bg); color: var(--danger); padding: var(--s-3) var(--s-4); border-radius: var(--radius-sm); }
 
 /* ===== Arena — Terminal window chrome ===== */
+/* Fullscreen terminal — the whole page IS the terminal */
+.fullscreen-terminal { display: flex; flex-direction: column; min-height: calc(100vh - 6rem); }
+.fullscreen-terminal .arena { flex: 1; display: flex; flex-direction: column; border-radius: 0; border: none; }
+.fullscreen-terminal .terminal-body { flex: 1; display: flex; flex-direction: column; max-height: none; overflow-y: auto; }
+.fullscreen-terminal .terminal-body .empty { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.fullscreen-terminal .terminal-body .chat { flex: 1; }
+.fullscreen-terminal .terminal-body .composer { margin-top: auto; }
+
 .arena { background: var(--term-bg); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
 .terminal-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4); background: var(--term-bar); border-bottom: 1px solid var(--border-strong); font-family: var(--mono); font-size: var(--t-sm); min-height: 2.5rem; }
 .terminal-dots { display: inline-flex; gap: 6px; flex: none; }
