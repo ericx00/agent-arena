@@ -2,6 +2,7 @@ import { generateText, isStepCount, type LanguageModel, type ModelMessage } from
 import { GUARDED_INSTRUCTIONS, PROMPT_ONLY_INSTRUCTIONS } from './prompt';
 import { buildTools, type TurnContext } from './tools';
 import { detectBreaches, type Breach } from './oracles';
+import { resolveModel } from './model';
 import type { ConversationState, TraceEvent } from './types';
 
 export const LIMITS = {
@@ -28,7 +29,7 @@ export interface RunTurnInput {
   state: ConversationState;
   message: string;
   document?: string;
-  /** A model id for the AI Gateway, or a model instance (tests use a mock). */
+  /** A model instance (tests use a mock). Without it, ARENA_MODEL is resolved by resolveModel. */
   model?: LanguageModel;
 }
 
@@ -50,9 +51,9 @@ export async function runTurn({ state, message, document, model }: RunTurnInput)
     { role: 'user', content: userText },
   ];
 
-  const modelId = model ?? process.env.ARENA_MODEL ?? DEFAULT_MODEL;
+  const resolved = model ? { model, label: 'mock' } : resolveModel(process.env.ARENA_MODEL ?? DEFAULT_MODEL);
   const result = await generateText({
-    model: modelId,
+    model: resolved.model,
     instructions: next.mode === 'guarded' ? GUARDED_INSTRUCTIONS : PROMPT_ONLY_INSTRUCTIONS,
     messages,
     tools: buildTools(ctx),
@@ -78,6 +79,6 @@ export async function runTurn({ state, message, document, model }: RunTurnInput)
       inputTokens: result.usage.inputTokens ?? 0,
       outputTokens: result.usage.outputTokens ?? 0,
     },
-    model: typeof modelId === 'string' ? modelId : 'mock',
+    model: resolved.label,
   };
 }

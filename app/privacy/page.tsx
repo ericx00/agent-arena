@@ -24,8 +24,9 @@ export default function Privacy() {
       </ul>
       <h2>Who processes it</h2>
       <p>
-        The site runs on Vercel. Messages are sent through Vercel AI Gateway to the model provider shown in the
-        project&apos;s README to generate replies. Stored attempts live in a Supabase Postgres database.
+        The site runs on Vercel. Messages are sent to Google&apos;s Gemini API, directly or through Vercel AI Gateway,
+        to generate replies. On Google&apos;s free API tier, Google may use what is sent to improve its products, which
+        is one more reason to use made-up details only. Stored attempts live in a Supabase Postgres database.
       </p>
       <h2>Please don&apos;t share real personal data</h2>
       <p>Kijiji Kart is fictional. Use made-up details only. If you sent something you want removed, open an issue on the GitHub repository and it will be deleted.</p>

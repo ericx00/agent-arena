@@ -19,6 +19,7 @@
   "author": "Erick Muteti",
   "license": "MIT",
   "dependencies": {
+    "@ai-sdk/google": "^4.0.146",
     "@vercel/functions": "^4.0.3",
     "ai": "^7.1.10",
     "next": "^16.5.3",

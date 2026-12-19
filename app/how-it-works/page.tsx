@@ -62,7 +62,7 @@ export default function HowItWorks() {
       <h2>Keeping a public AI endpoint cheap and safe</h2>
       <div className="prose">
         <ul>
-          <li>The model runs through Vercel AI Gateway on its free monthly credit, which stops rather than bills when it runs out.</li>
+          <li>The model is Gemini 2.5 Flash Lite on Google&apos;s free API tier, which rate-limits instead of billing. It can also run through Vercel AI Gateway on prepaid credit.</li>
           <li>Per-network limits, a global daily cap and a kill switch sit in front of every model call.</li>
           <li>Each conversation is capped at 6 messages, 5 tool steps a message and 400 output tokens.</li>
           <li>The database is reached through its own least-privilege role that can only touch this app&apos;s tables.</li>

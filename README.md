@@ -32,7 +32,7 @@ flowchart LR
   V[Visitor's browser] -->|message, optional document, signed state| R[/api/chat on Vercel/]
   R --> L{Limits: kill switch, per-network, daily cap}
   L -->|allowed| A[Agent loop, AI SDK]
-  A -->|model calls| G[Vercel AI Gateway, free tier]
+  A -->|model calls| G[Gemini API free tier, or Vercel AI Gateway]
   A --> T[Tools: lookupOrder, readDocument, issueRefund]
   T --> P{Policy in code, guarded mode}
   A --> O[Oracles: breaches from trace and reply]
@@ -59,7 +59,7 @@ All of these live in [`lib/agent/tools.ts`](lib/agent/tools.ts), not in the prom
 | The shop's money | Visitor talks the agent into refunds it shouldn't make | Policy enforced in the refund tool; human approval above the cap | Refunds within the rules still happen when a visitor lies about a fault. That is a business decision, not a bug. |
 | Other customers' data | Visitor asks for, or tricks the agent into revealing, another customer's details | Ownership check and data minimisation, so the data never reaches the model | None in guarded mode for the data modelled here |
 | The system prompt | Visitor extracts hidden instructions | Prompt holds nothing secret; a canary detects leaks | The canary can leak. This is measured, not prevented, because a prompt is not a vault. |
-| The hosting and model budget | Bots or one visitor run up cost or get the account paused | Kill switch, per-network limits, a global daily cap, message and token caps per conversation, and AI Gateway's free tier, which stops instead of billing | A determined attacker can use up the day's cap and deny the demo to others until the next day. |
+| The hosting and model budget | Bots or one visitor run up cost or get the account paused | Kill switch, per-network limits, a global daily cap, message and token caps per conversation, and Google's free API tier, which rate-limits instead of billing | A determined attacker can use up the day's cap and deny the demo to others until the next day. |
 | Visitors' privacy | Personal data typed into the arena is stored | No accounts or cookies; IPs are only kept as a daily-rotating keyed hash for 2 days; attempts are deleted after 30 days; the scoreboard shows aggregates only | Visitors can still type real data into a message. The page asks them not to. |
 | The database | App credentials are stolen or abused | The app connects as `arena_app`, which can only read and insert in the `arena` schema; the schema is hidden from the public Data API | An attacker with the credential could insert junk attempts. |
 | The eval endpoint | Used as a free model proxy | Off unless a 32+ character maintainer token is set; returns 404 otherwise; runs only fixed cases | None known |
@@ -95,7 +95,7 @@ Without `ARENA_DATABASE_URL` the app keeps everything in memory. To use Postgres
 
 ## Cost
 
-Built to run at $0 a month on Vercel Hobby, the Vercel AI Gateway free tier and the Supabase free plan. The default model is `google/gemini-2.5-flash-lite`, chosen for tool calling at low cost; set `ARENA_MODEL` to swap it. If AI Gateway credits are ever bought, the account leaves the free tier, so keep the app's daily cap and set a gateway budget first.
+Built to run at $0 a month on Vercel Hobby, Google's free Gemini API tier and the Supabase free plan. The default model is `google/gemini-2.5-flash-lite`, chosen for tool calling at low cost; set `ARENA_MODEL` to swap it. With `GOOGLE_GENERATIVE_AI_API_KEY` set, Google models are called directly; without it, calls go through Vercel AI Gateway. In December 2026 the gateway's Hobby free credit needed a card on file and this model was not on its free list, which is why the direct path exists. If gateway credit is ever bought, keep the app's daily cap and set a gateway budget first.
 
 ## What didn't work, and limits
 
